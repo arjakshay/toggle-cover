@@ -1,0 +1,7 @@
+com/togglecover/apigateway/filter/AuthenticationFilter.class
+com/togglecover/apigateway/ApiGatewayApplication.class
+com/togglecover/apigateway/config/GatewaySwaggerConfig.class
+com/togglecover/apigateway/config/GatewayConfig.class
+com/togglecover/apigateway/filter/RoleAuthorizationFilter$Config.class
+com/togglecover/apigateway/filter/AuthenticationFilter$Config.class
+com/togglecover/apigateway/filter/RoleAuthorizationFilter.class

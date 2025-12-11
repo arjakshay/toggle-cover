@@ -1,0 +1,148 @@
+# API Gateway specific configuration
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Global Filters
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 10
+            redis-rate-limiter.burstCapacity: 20
+            redis-rate-limiter.requestedTokens: 1
+        - name: CircuitBreaker
+          args:
+            name: default
+            fallbackUri: forward:/fallback
+
+      # Routes Configuration
+      routes:
+        # Auth Service Routes
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+              args:
+                excludePatterns: /api/v1/auth/login,/api/v1/auth/otp/**,/api/v1/auth/register
+
+        # User Service Routes
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/users/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+
+        # Wallet Service Routes
+        - id: wallet-service
+          uri: lb://wallet-service
+          predicates:
+            - Path=/api/v1/wallets/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+
+        # Insurance Service Routes
+        - id: insurance-service
+          uri: lb://insurance-service
+          predicates:
+            - Path=/api/v1/insurance/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+
+        # Notification Service Routes
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+
+        # Analytics Service Routes
+        - id: analytics-service
+          uri: lb://analytics-service
+          predicates:
+            - Path=/api/v1/analytics/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+            - name: RoleFilter
+              args:
+                requiredRoles: ADMIN,PARTNER_ADMIN
+
+        # Partner Service Routes
+        - id: partner-service
+          uri: lb://partner-service
+          predicates:
+            - Path=/api/v1/partners/**
+          filters:
+            - StripPrefix=1
+            - name: AuthenticationFilter
+            - name: RoleFilter
+              args:
+                requiredRoles: PARTNER_ADMIN,ADMIN
+
+        # Swagger Documentation
+        - id: swagger
+          uri: http://localhost:${server.port}
+          predicates:
+            - Path=/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html
+          filters:
+            - SetPath=/swagger-ui/index.html
+
+# Rate Limiter Configuration
+redis-rate-limiter:
+  enabled: true
+  replenishRate: 10
+  burstCapacity: 20
+  requestedTokens: 1
+
+# Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service:
+        slidingWindowSize: 100
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+      user-service:
+        slidingWindowSize: 100
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+      wallet-service:
+        slidingWindowSize: 100
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  retry:
+    instances:
+      default:
+        maxAttempts: 3
+        waitDuration: 1s
+
+# CORS Configuration
+cors:
+  allowed-origins: "*"
+  allowed-methods: "*"
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+# Logging Configuration
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.client: DEBUG
+  format:
+    access: "%t %a %r %s %D %b %h %i %o"

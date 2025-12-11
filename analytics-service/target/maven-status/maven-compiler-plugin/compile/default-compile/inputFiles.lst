@@ -1,0 +1,11 @@
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/repository/DashboardMetricsRepository.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/repository/AnalyticsEventRepository.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/config/SwaggerConfig.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/model/AnalyticsEvent.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/service/SparkService.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/controller/AnalyticsController.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/service/AnalyticsService.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/config/SecurityConfig.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/model/DashboardMetrics.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/dto/AnalyticsResponse.java
+/Users/akshayjadhav/Desktop/toggle-cover/analytics-service/src/main/java/com/togglecover/analytics/AnalyticsServiceApplication.java

@@ -1,0 +1,61 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: auth-service
+  
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/togglecover_auth
+      database: togglecover_auth
+      auto-index-creation: true
+    
+    redis:
+      host: localhost
+      port: 6379
+      password: redis123
+      timeout: 2000ms
+      connect-timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  
+  security:
+    jwt:
+      secret: togglecover-local-dev-secret-key-2024-spring-boot-auth
+      expiration: 86400000
+  
+  otp:
+    expiration-minutes: 5
+    resend-wait-seconds: 60
+  
+  cloud:
+    config:
+      enabled: false
+  
+  profiles:
+    active: local
+
+eureka:
+  client:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+logging:
+  level:
+    com.togglecover: DEBUG
+    org.springframework.data.redis: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/auth-service.log

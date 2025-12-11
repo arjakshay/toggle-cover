@@ -1,0 +1,14 @@
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/service/PremiumCalculator.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/repository/InsurancePolicyRepository.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/InsuranceServiceApplication.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/service/InsuranceService.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/config/SecurityConfig.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/service/HospitalNetworkService.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/service/WeatherService.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/model/InsurancePolicy.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/dto/ClaimRequest.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/controller/InsuranceController.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/model/RiskFactor.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/dto/InsurancePolicyDTO.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/config/SwaggerConfig.java
+/Users/akshayjadhav/Desktop/toggle-cover/insurance-service/src/main/java/com/togglecover/insurance/service/AirQualityService.java

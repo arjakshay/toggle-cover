@@ -1,0 +1,182 @@
+# Partner Service - Local Development Configuration
+
+server:
+  port: 8087
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: partner-service
+  
+  # MongoDB (Local)
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/togglecover_partners
+      database: togglecover_partners
+      auto-index-creation: true
+  
+  # Kafka (Local)
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: partner-service-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: partnerEvent:com.togglecover.partner.event.PartnerEvent
+  
+  # Security (Local - simplified)
+  security:
+    api-key:
+      header-name: X-API-Key
+      validation-enabled: false  # Disable for local testing
+  
+  # Disable Config Server
+  cloud:
+    config:
+      enabled: false
+  
+  # Profiles
+  profiles:
+    active: local
+  
+  # Jackson
+  jackson:
+    default-property-inclusion: NON_NULL
+    serialization:
+      indent-output: true
+
+# Eureka (Disabled)
+eureka:
+  client:
+    enabled: false
+
+# Partner Configuration (Local)
+partner:
+  # Partner Tiers (Local)
+  tiers:
+    basic:
+      max-workers: 10  # Lower for testing
+      max-zones: 2
+      analytics: basic
+      support: email
+      api-rate-limit: 1000/hour  # Higher for testing
+    pro:
+      max-workers: 100
+      max-zones: 5
+      analytics: advanced
+      support: priority-email
+      api-rate-limit: 5000/hour
+    enterprise:
+      max-workers: 1000
+      max-zones: 20
+      analytics: premium
+      support: dedicated
+      api-rate-limit: 10000/hour
+  
+  # Default Settings (Local)
+  default:
+    subsidy-per-worker: 5.0
+    auto-approve-workers: true  # Enable for testing
+    notifications-enabled: true
+    dashboard-theme: light
+  
+  # Integration (Local)
+  integration:
+    webhook-timeout: 3000
+    max-retries: 2
+    retry-delay: 500
+  
+  # Billing (Local - test mode)
+  billing:
+    cycle: monthly
+    due-days: 30
+    late-fee-percentage: 0.0  # No late fee for testing
+    currency: INR
+
+# Worker Management (Local)
+worker:
+  bulk:
+    max-batch-size: 100
+    chunk-size: 10
+    timeout-minutes: 5
+  
+  auto-enroll:
+    enabled: true  # Enable for testing
+    grace-period-days: 7
+    welcome-notification: true
+  
+  subsidy:
+    calculation:
+      per-day: true
+      pro-rated: true
+      cap-per-month: 150.0
+    disbursement:
+      method: wallet-credit
+      schedule: end-of-month
+      min-amount: 1.0
+
+# Dashboard (Local)
+dashboard:
+  refresh-rate: 10000  # 10 seconds for testing
+  cache-ttl: 30000  # 30 seconds
+  export:
+    formats: [csv]
+    max-rows: 1000
+  
+  widgets:
+    enabled:
+      - overview
+      - worker-distribution
+      - coverage-trends
+    default-layout: compact
+
+# API Rate Limiting (Local - relaxed)
+rate-limit:
+  partner:
+    requests-per-minute: 1000
+    burst-capacity: 2000
+  worker:
+    requests-per-minute: 100
+    burst-capacity: 200
+  admin:
+    requests-per-minute: 5000
+    burst-capacity: 10000
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.togglecover: DEBUG
+    com.togglecover.partner: TRACE
+    org.springframework.data.mongodb: DEBUG
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/partner-service.log
+
+# Cache
+cache:
+  type: simple
+  cache-names: partnerDetails,workerStats,zoneAnalytics

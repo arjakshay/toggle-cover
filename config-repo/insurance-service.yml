@@ -1,0 +1,92 @@
+# Insurance Service specific configuration
+server:
+  port: 8084
+
+spring:
+  application:
+    name: insurance-service
+
+  data:
+    mongodb:
+      database: togglecover_insurance
+
+  # Kafka topics for insurance service
+  kafka:
+    topics:
+      claim-event: claim-events
+      policy-created: policy-created
+      premium-calculated: premium-calculated
+
+# Insurance Configuration
+insurance:
+  # Coverage limits
+  coverage:
+    hospitalization:
+      min: 50000.0
+      max: 500000.0
+      default: 100000.0
+    opd:
+      min: 100.0
+      max: 1000.0
+      default: 500.0
+    accident:
+      min: 100000.0
+      max: 1000000.0
+      default: 500000.0
+
+  # Premium calculation
+  premium:
+    base-rate-percentage: 0.01  # 0.01% of sum insured
+    factors:
+      age:
+        under-25: 0.8
+        "25-35": 1.0
+        "35-45": 1.2
+        "45-55": 1.5
+        over-55: 2.0
+      occupation:
+        delivery: 1.2
+        driver: 1.3
+        office: 1.0
+        construction: 1.5
+
+  # Claims Configuration
+  claims:
+    submission-deadline-days: 30
+    processing-days: 15
+    min-document-count: 2
+    auto-approve-limit: 1000.0
+    fraud-threshold: 5000.0
+
+    # Co-payment percentages
+    co-payment:
+      network-hospital: 0.0
+      non-network-hospital: 0.2
+      generic-medicines: 0.1
+      branded-medicines: 0.3
+
+# TPA (Third Party Administrator) Configuration
+tpa:
+  api:
+    url: ${TPA_API_URL}
+    username: ${TPA_API_USERNAME}
+    password: ${TPA_API_PASSWORD}
+    timeout: 30000
+  hospitals:
+    sync-interval: 86400000  # 24 hours
+    cache-ttl: 3600000  # 1 hour
+
+# Risk Assessment Configuration
+risk:
+  assessment:
+    enabled: true
+    factors:
+      weather: 0.3
+      location: 0.25
+      health-score: 0.2
+      time-of-day: 0.15
+      day-of-week: 0.1
+    thresholds:
+      high: 0.7
+      medium: 0.4
+      low: 0.0

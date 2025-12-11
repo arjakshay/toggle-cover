@@ -1,0 +1,20 @@
+# Bootstrap configuration for Config Server (self-configuration)
+
+spring:
+  application:
+    name: config-server
+
+  # Self-configuration (for local development)
+  cloud:
+    config:
+      server:
+        # For local development, use native file system
+        native:
+          search-locations: file://${user.dir}/config-repo/
+
+      # Disable config server for self (circular dependency)
+      enabled: false
+
+  # Profiles
+  profiles:
+    active: native  # Use native file system for local development

@@ -1,0 +1,50 @@
+# Bootstrap configuration for Auth Service
+# Loaded BEFORE application.yml when using Spring Cloud Config
+
+spring:
+  application:
+    name: auth-service  # This name is used by config server to locate configuration
+
+  cloud:
+    config:
+      # Config Server connection
+      uri: ${CONFIG_SERVER_URI:http://localhost:8888}
+      username: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config@123}
+
+      # Fail fast if config server is unavailable
+      fail-fast: true
+      retry:
+        initial-interval: 1000
+        max-interval: 2000
+        max-attempts: 6
+
+      # Configuration to load from config server
+      name: ${spring.application.name}  # Will load auth-service.yml from config-repo
+      profile: ${SPRING_PROFILES_ACTIVE:default}
+      label: ${CONFIG_LABEL:main}
+
+      # Discovery first (if config server is registered with Eureka)
+      discovery:
+        enabled: true
+        service-id: config-server
+
+    # Service discovery
+    service-registry:
+      auto-registration:
+        enabled: true
+
+    # Load balancer for config server
+    loadbalancer:
+      ribbon:
+        enabled: false
+
+# Eureka client configuration (if using discovery-first)
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    registry-fetch-interval-seconds: 5
+  instance:
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30

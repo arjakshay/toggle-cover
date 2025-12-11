@@ -1,0 +1,68 @@
+# Auth Service specific configuration
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+
+  data:
+    mongodb:
+      database: togglecover_auth
+
+  # OTP Configuration
+  otp:
+    expiration-minutes: 5
+    length: 6
+    resend-wait-seconds: 60
+
+  # Session Configuration
+  session:
+    timeout: 86400  # 24 hours in seconds
+
+  # Cache Configuration
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000  # 10 minutes
+      cache-null-values: false
+
+# JWT Configuration
+jwt:
+  issuer: togglecover-auth
+  audience: togglecover-apps
+
+# Security Configuration
+security:
+  cors:
+    allowed-origins: "*"
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+
+  rate-limit:
+    login:
+      max-attempts: 5
+      window-minutes: 15
+    otp:
+      max-requests: 3
+      window-minutes: 1
+
+# Twilio Configuration (for SMS OTP)
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID}
+  auth-token: ${TWILIO_AUTH_TOKEN}
+  phone-number: ${TWILIO_PHONE_NUMBER}
+  enabled: ${TWILIO_ENABLED:false}
+
+# Firebase Configuration (for mobile auth)
+firebase:
+  config-path: ${FIREBASE_CONFIG_PATH:classpath:firebase-config.json}
+  enabled: ${FIREBASE_ENABLED:false}
+
+# Feature Flags
+features:
+  email-verification: ${EMAIL_VERIFICATION_ENABLED:true}
+  phone-verification: ${PHONE_VERIFICATION_ENABLED:true}
+  social-login: ${SOCIAL_LOGIN_ENABLED:false}
+  biometric-auth: ${BIOMETRIC_AUTH_ENABLED:false}

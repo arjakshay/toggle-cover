@@ -1,0 +1,5 @@
+/Users/akshayjadhav/Desktop/toggle-cover/api-gateway/src/main/java/com/togglecover/apigateway/config/GatewaySwaggerConfig.java
+/Users/akshayjadhav/Desktop/toggle-cover/api-gateway/src/main/java/com/togglecover/apigateway/filter/AuthenticationFilter.java
+/Users/akshayjadhav/Desktop/toggle-cover/api-gateway/src/main/java/com/togglecover/apigateway/config/GatewayConfig.java
+/Users/akshayjadhav/Desktop/toggle-cover/api-gateway/src/main/java/com/togglecover/apigateway/ApiGatewayApplication.java
+/Users/akshayjadhav/Desktop/toggle-cover/api-gateway/src/main/java/com/togglecover/apigateway/filter/RoleAuthorizationFilter.java

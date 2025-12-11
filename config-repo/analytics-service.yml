@@ -1,0 +1,111 @@
+# Analytics Service specific configuration
+server:
+  port: 8086
+
+spring:
+  application:
+    name: analytics-service
+
+  data:
+    mongodb:
+      database: togglecover_analytics
+
+  # Kafka topics for analytics service
+  kafka:
+    topics:
+      analytics-event: analytics-events
+      toggle-event: toggle-events
+      claim-event: claim-events
+      payment-event: payment-events
+      user-event: user-events
+
+  # Spark Configuration
+  spark:
+    master: ${SPARK_MASTER:local[*]}
+    app-name: ToggleCoverAnalytics
+    config:
+      "spark.executor.memory": "2g"
+      "spark.driver.memory": "1g"
+      "spark.executor.cores": "2"
+      "spark.cores.max": "4"
+      "spark.sql.shuffle.partitions": "200"
+
+# Analytics Configuration
+analytics:
+  # Data retention
+  retention:
+    raw-events-days: 90
+    aggregated-days: 365
+    anonymized-days: 730
+
+  # Aggregation intervals
+  aggregation:
+    hourly-enabled: true
+    daily-enabled: true
+    weekly-enabled: true
+    monthly-enabled: true
+
+  # Real-time processing
+  realtime:
+    window-size-seconds: 300  # 5 minutes
+    sliding-interval-seconds: 60
+
+  # Batch processing
+  batch:
+    cron-hourly: "0 * * * * *"
+    cron-daily: "0 0 * * * *"
+    cron-weekly: "0 0 * * MON"
+    cron-monthly: "0 0 1 * *"
+
+  # Anomaly Detection
+  anomaly:
+    detection-enabled: true
+    algorithms:
+      - iqr
+      - zscore
+      - isolation-forest
+    thresholds:
+      iqr-multiplier: 1.5
+      zscore-threshold: 3.0
+
+  # Predictive Analytics
+  predictive:
+    enabled: true
+    models:
+      - arima
+      - prophet
+      - lstm
+    forecast-horizon-days: 30
+    retrain-interval-days: 7
+
+  # Dashboard Configuration
+  dashboard:
+    cache-ttl: 300000  # 5 minutes
+    refresh-interval: 60000  # 1 minute
+    max-data-points: 1000
+
+# ML Model Configuration
+ml:
+  model-store-path: ${ML_MODEL_PATH:/tmp/togglecover-models}
+  training:
+    batch-size: 1000
+    epochs: 100
+    validation-split: 0.2
+  deployment:
+    a-b-testing: true
+    shadow-mode: false
+
+# Visualization Configuration
+visualization:
+  charts:
+    max-series: 10
+    default-time-range: 7d
+    colors:
+      - "#2563EB"
+      - "#10B981"
+      - "#F59E0B"
+      - "#EF4444"
+      - "#8B5CF6"
+  export:
+    formats: [csv, json, pdf]
+    max-rows: 10000

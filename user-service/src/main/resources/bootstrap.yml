@@ -1,0 +1,31 @@
+# Bootstrap configuration for User Service
+
+spring:
+  application:
+    name: user-service
+
+  cloud:
+    config:
+      uri: ${CONFIG_SERVER_URI:http://localhost:8888}
+      username: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config@123}
+      fail-fast: true
+      retry:
+        initial-interval: 1000
+        max-interval: 2000
+        max-attempts: 6
+      name: ${spring.application.name}
+      profile: ${SPRING_PROFILES_ACTIVE:default}
+      label: ${CONFIG_LABEL:main}
+      discovery:
+        enabled: true
+        service-id: config-server
+
+# Eureka client for service discovery
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    instance-id: ${spring.application.name}:${server.port}
+    prefer-ip-address: true

@@ -1,0 +1,70 @@
+# Wallet Service specific configuration
+server:
+  port: 8083
+
+spring:
+  application:
+    name: wallet-service
+
+  data:
+    mongodb:
+      database: togglecover_wallets
+
+  # Kafka topics for wallet service
+  kafka:
+    topics:
+      payment-event: payment-events
+      wallet-updated: wallet-updated
+      reward-added: reward-added
+
+  # Transaction Configuration
+  transaction:
+    min-deposit: 100.0
+    max-deposit: 10000.0
+    min-withdrawal: 100.0
+    max-withdrawal: 5000.0
+    daily-limit: 20000.0
+
+# Payment Gateway Configuration (Razorpay)
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID}
+  key-secret: ${RAZORPAY_KEY_SECRET}
+  webhook-secret: ${RAZORPAY_WEBHOOK_SECRET}
+  enabled: ${RAZORPAY_ENABLED:true}
+
+# UPI Configuration
+upi:
+  collect:
+    enabled: ${UPI_COLLECT_ENABLED:true}
+  intent:
+    enabled: ${UPI_INTENT_ENABLED:true}
+  auto-debit:
+    enabled: ${UPI_AUTO_DEBIT_ENABLED:false}
+    mandate-amount: 500.0
+
+# Wallet Configuration
+wallet:
+  minimum-balance: 0.0
+  maximum-balance: 50000.0
+  low-balance-threshold: 100.0
+  auto-topup:
+    enabled: ${AUTO_TOPUP_ENABLED:false}
+    threshold: 200.0
+    amount: 500.0
+
+  # Rewards Configuration
+  rewards:
+    signup-bonus: 50.0
+    referral-bonus: 100.0
+    streak-bonus-7: 20.0
+    streak-bonus-30: 50.0
+    health-quiz: 3.0
+    daily-steps: 2.0
+
+# Fraud Detection
+fraud:
+  detection:
+    enabled: true
+    max-transactions-per-hour: 10
+    max-amount-per-day: 10000.0
+    suspicious-amount: 5000.0

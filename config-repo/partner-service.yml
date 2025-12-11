@@ -1,0 +1,136 @@
+# Partner Service specific configuration
+server:
+  port: 8087
+
+spring:
+  application:
+    name: partner-service
+
+  data:
+    mongodb:
+      database: togglecover_partners
+
+  # Kafka topics for partner service
+  kafka:
+    topics:
+      partner-event: partner-events
+      worker-event: worker-events
+      subsidy-event: subsidy-events
+
+  # Security for partner API
+  security:
+    api-key:
+      header-name: X-API-Key
+      validation-enabled: true
+
+# Partner Configuration
+partner:
+  # Partner Tiers
+  tiers:
+    basic:
+      max-workers: 100
+      max-zones: 3
+      analytics: basic
+      support: email
+      api-rate-limit: 100/hour
+    pro:
+      max-workers: 1000
+      max-zones: 10
+      analytics: advanced
+      support: priority-email
+      api-rate-limit: 1000/hour
+    enterprise:
+      max-workers: 10000
+      max-zones: 50
+      analytics: premium
+      support: dedicated
+      api-rate-limit: 10000/hour
+
+  # Default Settings
+  default:
+    subsidy-per-worker: 5.0
+    auto-approve-workers: false
+    notifications-enabled: true
+    dashboard-theme: light
+
+  # Integration
+  integration:
+    webhook-timeout: 5000
+    max-retries: 3
+    retry-delay: 1000
+
+  # Billing
+  billing:
+    cycle: monthly
+    due-days: 15
+    late-fee-percentage: 2.0
+    currency: INR
+
+# Worker Management Configuration
+worker:
+  # Bulk Operations
+  bulk:
+    max-batch-size: 1000
+    chunk-size: 100
+    timeout-minutes: 30
+
+  # Auto Enrollment
+  auto-enroll:
+    enabled: false
+    grace-period-days: 7
+    welcome-notification: true
+
+  # Subsidy Configuration
+  subsidy:
+    calculation:
+      per-day: true
+      pro-rated: true
+      cap-per-month: 150.0
+    disbursement:
+      method: wallet-credit
+      schedule: end-of-month
+      min-amount: 1.0
+
+  # Performance Metrics
+  performance:
+    metrics:
+      - coverage-rate
+      - health-score
+      - claim-rate
+      - attendance
+    thresholds:
+      excellent: 80
+      good: 60
+      average: 40
+      poor: 0
+
+# Dashboard Configuration
+dashboard:
+  refresh-rate: 30000  # 30 seconds
+  cache-ttl: 60000    # 1 minute
+  export:
+    formats: [csv, xlsx, pdf]
+    max-rows: 50000
+
+  # Widgets Configuration
+  widgets:
+    enabled:
+      - overview
+      - worker-distribution
+      - coverage-trends
+      - claims-analysis
+      - financial-summary
+      - zone-performance
+    default-layout: standard
+
+# API Rate Limiting
+rate-limit:
+  partner:
+    requests-per-minute: 60
+    burst-capacity: 100
+  worker:
+    requests-per-minute: 10
+    burst-capacity: 20
+  admin:
+    requests-per-minute: 1000
+    burst-capacity: 2000

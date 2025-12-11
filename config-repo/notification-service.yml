@@ -1,0 +1,125 @@
+# Notification Service specific configuration
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+
+  data:
+    mongodb:
+      database: togglecover_notifications
+
+  # Kafka topics for notification service
+  kafka:
+    topics:
+      notification-event: notification-events
+      toggle-event: toggle-events
+      claim-event: claim-events
+      payment-event: payment-events
+      weather-alert: weather-alerts
+
+  # Email Configuration
+  mail:
+    from: ${MAIL_FROM:notifications@togglecover.com}
+    templates:
+      path: classpath:/templates/email/
+    test-mode: ${MAIL_TEST_MODE:false}
+
+  # Retry Configuration
+  retry:
+    max-attempts: 3
+    backoff-delay: 1000
+    backoff-multiplier: 2.0
+
+# Notification Channels Configuration
+notification:
+  channels:
+    # Email
+    email:
+      enabled: ${EMAIL_ENABLED:true}
+      priority: medium
+      batch-size: 100
+      batch-delay: 5000
+
+    # SMS
+    sms:
+      enabled: ${SMS_ENABLED:true}
+      priority: high
+      provider: twilio
+      batch-size: 50
+      batch-delay: 2000
+
+    # Push Notification
+    push:
+      enabled: ${PUSH_ENABLED:true}
+      priority: high
+      provider: firebase
+      batch-size: 1000
+      batch-delay: 1000
+
+    # WhatsApp
+    whatsapp:
+      enabled: ${WHATSAPP_ENABLED:false}
+      priority: medium
+      provider: twilio
+      batch-size: 10
+      batch-delay: 10000
+
+    # In-App
+    inapp:
+      enabled: true
+      priority: low
+      retention-days: 30
+      batch-size: 100
+      batch-delay: 30000
+
+  # Rate Limiting
+  rate-limit:
+    per-user-per-day: 20
+    per-user-per-hour: 5
+    bulk-max-recipients: 1000
+
+  # Templates
+  templates:
+    path: classpath:/templates/
+    default-language: en
+    supported-languages: en,hi
+
+# Twilio Configuration
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID}
+  auth-token: ${TWILIO_AUTH_TOKEN}
+  phone-number: ${TWILIO_PHONE_NUMBER}
+  whatsapp-number: ${TWILIO_WHATSAPP_NUMBER}
+  enabled: ${TWILIO_ENABLED:false}
+
+# Firebase Cloud Messaging
+firebase:
+  config-path: ${FIREBASE_CONFIG_PATH}
+  enabled: ${FIREBASE_ENABLED:false}
+  android:
+    priority: high
+    ttl: 86400
+  ios:
+    priority: 10
+    badge: 1
+
+# Message Templates
+message-templates:
+  toggle-on:
+    sms: "ToggleCover: Your coverage is now ACTIVE. ₹{premium} deducted. Stay safe!"
+    push: "Coverage Activated"
+    email: "subject: Your Daily Coverage is Active"
+  toggle-off:
+    sms: "ToggleCover: Your coverage is now INACTIVE."
+    push: "Coverage Deactivated"
+  claim-submitted:
+    sms: "ToggleCover: Claim #{claimId} submitted successfully. We'll process it within 15 days."
+    push: "Claim Submitted"
+  claim-approved:
+    sms: "ToggleCover: Claim #{claimId} approved. ₹{amount} credited to your wallet."
+    push: "Claim Approved"
+  low-balance:
+    sms: "ToggleCover: Your wallet balance is low (₹{balance}). Add money to continue coverage."
+    push: "Low Balance Alert"

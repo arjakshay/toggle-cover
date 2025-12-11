@@ -1,0 +1,150 @@
+# Analytics Service - Local Development Configuration
+
+server:
+  port: 8086
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: analytics-service
+  
+  # MongoDB (Local)
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/togglecover_analytics
+      database: togglecover_analytics
+      auto-index-creation: true
+  
+  # Kafka (Local)
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: analytics-service-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: analyticsEvent:com.togglecover.analytics.event.AnalyticsEvent
+  
+  # Disable Config Server
+  cloud:
+    config:
+      enabled: false
+  
+  # Profiles
+  profiles:
+    active: local
+  
+  # Jackson
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSS'Z'
+    time-zone: UTC
+
+# Eureka (Disabled)
+eureka:
+  client:
+    enabled: false
+
+# Spark Configuration (Local)
+spark:
+  master: local[*]
+  app-name: ToggleCoverAnalyticsLocal
+  config:
+    "spark.executor.memory": "1g"
+    "spark.driver.memory": "1g"
+    "spark.executor.cores": "1"
+    "spark.sql.shuffle.partitions": "10"
+
+# Analytics Configuration (Local)
+analytics:
+  # Data retention (shorter for local)
+  retention:
+    raw-events-days: 7
+    aggregated-days: 30
+    anonymized-days: 60
+  
+  # Aggregation intervals
+  aggregation:
+    hourly-enabled: true
+    daily-enabled: true
+    weekly-enabled: false  # Disable weekly for local
+    monthly-enabled: false  # Disable monthly for local
+  
+  # Real-time processing (slower for local)
+  realtime:
+    window-size-seconds: 60  # 1 minute for testing
+    sliding-interval-seconds: 30
+  
+  # Batch processing (manual triggers for local)
+  batch:
+    cron-hourly: "0 0 * * * *"  # Disabled for local
+    cron-daily: "-"  # Disabled
+    cron-weekly: "-"
+    cron-monthly: "-"
+  
+  # Anomaly Detection (simplified for local)
+  anomaly:
+    detection-enabled: false
+    algorithms:
+      - iqr
+    thresholds:
+      iqr-multiplier: 1.5
+  
+  # Predictive Analytics (disabled for local)
+  predictive:
+    enabled: false
+  
+  # Dashboard (local)
+  dashboard:
+    cache-ttl: 60000  # 1 minute
+    refresh-interval: 30000  # 30 seconds
+    max-data-points: 100
+
+# ML Model (Local - disabled)
+ml:
+  model-store-path: ./models
+  training:
+    batch-size: 100
+    epochs: 10
+    validation-split: 0.2
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      sla:
+        "[http.server.requests]": 100ms, 200ms, 500ms
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.togglecover: DEBUG
+    com.togglecover.analytics: TRACE
+    org.apache.spark: WARN
+    org.springframework.data.mongodb: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/analytics-service.log
+
+# Scheduler
+scheduler:
+  pool:
+    size: 5
+  thread-name-prefix: analytics-scheduler-

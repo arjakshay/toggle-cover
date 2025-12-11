@@ -1,0 +1,115 @@
+# Config Server - Local Development Configuration
+
+server:
+  port: 8888
+  servlet:
+    context-path: /
+  shutdown: graceful
+
+spring:
+  application:
+    name: config-server
+  
+  # Security for Config Server (Local)
+  security:
+    user:
+      name: config
+      password: config@123
+  
+  # Config Server Configuration (Local - Native file system)
+  cloud:
+    config:
+      server:
+        # Native (file system) backend for local development
+        native:
+          search-locations: file://${user.dir}/../config-repo/,classpath:/config-repo/
+        
+        # Encryption (Local - development key)
+        encrypt:
+          enabled: true
+          key: togglecover-local-encryption-key-2024
+        
+        # Composite configuration
+        composite:
+          - type: native
+            name: native-config
+            search-locations: file://${user.dir}/../config-repo/
+  
+  # Profiles
+  profiles:
+    active: native
+  
+  # Jackson
+  jackson:
+    default-property-inclusion: NON_NULL
+    serialization:
+      indent-output: true
+
+# Eureka Client (Local - for service discovery)
+eureka:
+  client:
+    enabled: true
+    service-url:
+      defaultZone: http://eureka:eureka@localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    instance-id: ${spring.application.name}:${server.port}
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,refresh,busrefresh
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+    env:
+      enabled: true
+    refresh:
+      enabled: true
+    busrefresh:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.togglecover: INFO
+    org.springframework.cloud.config: INFO
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/config-server.log
+
+# HTTP Client for Config Server
+httpclient:
+  max-total-connections: 100
+  max-connections-per-route: 50
+  connection-timeout: 5000
+  socket-timeout: 5000
+  connection-request-timeout: 5000
+
+# Git Configuration (for future production use)
+git:
+  uri: ${CONFIG_GIT_URI:}
+  default-label: ${CONFIG_GIT_BRANCH:main}
+  search-paths: '{application}'
+  username: ${CONFIG_GIT_USERNAME:}
+  password: ${CONFIG_GIT_PASSWORD:}
+  clone-on-start: ${CONFIG_GIT_CLONE_ON_START:true}
+  force-pull: ${CONFIG_GIT_FORCE_PULL:true}
+  timeout: 5
+  basedir: ${java.io.tmpdir}/config-repo

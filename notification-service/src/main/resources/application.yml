@@ -1,0 +1,158 @@
+# Notification Service - Local Development Configuration
+
+server:
+  port: 8085
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: notification-service
+
+  # MongoDB (Local)
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/togglecover_notifications
+      database: togglecover_notifications
+      auto-index-creation: true
+
+  # Kafka (Local)
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: notification-service-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: |
+          toggleEvent:com.togglecover.notification.event.ToggleEvent,
+          claimEvent:com.togglecover.notification.event.ClaimEvent,
+          paymentEvent:com.togglecover.notification.event.PaymentEvent
+
+  # Email (Local - Console only)
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${SMTP_USERNAME:test@example.com}
+    password: ${SMTP_PASSWORD:test123}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+    test-connection: false
+
+  # Disable Config Server
+  cloud:
+    config:
+      enabled: false
+
+  # Profiles
+  profiles:
+    active: local
+
+  # Jackson
+  jackson:
+    default-property-inclusion: NON_NULL
+
+# Eureka (Disabled)
+eureka:
+  client:
+    enabled: false
+
+# Notification Configuration (Local)
+notification:
+  channels:
+    email:
+      enabled: false  # Disable real emails in local
+      priority: medium
+    sms:
+      enabled: false  # Disable real SMS in local
+      priority: high
+    push:
+      enabled: false  # Disable real push in local
+      priority: high
+    whatsapp:
+      enabled: false  # Disable WhatsApp in local
+      priority: medium
+    inapp:
+      enabled: true  # Enable in-app notifications
+      priority: low
+
+  rate-limit:
+    per-user-per-day: 50  # Higher for testing
+    per-user-per-hour: 10
+    bulk-max-recipients: 100
+
+# Twilio (Local - Mock)
+twilio:
+  account-sid: ACmockaccountsid
+  auth-token: mockauthtoken
+  phone-number: +15005550006  # Twilio test number
+  whatsapp-number: +14155238886  # Twilio test WhatsApp number
+  enabled: false
+
+# Firebase (Local - Mock)
+firebase:
+  config-path: classpath:firebase-mock.json
+  enabled: false
+
+# Message Templates (Local)
+message-templates:
+  toggle-on:
+    sms: "ToggleCover: Your coverage is now ACTIVE. ₹{premium} deducted. Stay safe!"
+    push: "Coverage Activated - ₹{premium}"
+    email: "Your Daily Coverage is Active"
+  toggle-off:
+    sms: "ToggleCover: Your coverage is now INACTIVE."
+    push: "Coverage Deactivated"
+  claim-submitted:
+    sms: "ToggleCover: Claim #{claimId} submitted. We'll process it soon."
+    push: "Claim #{claimId} Submitted"
+  claim-approved:
+    sms: "ToggleCover: Claim #{claimId} approved. ₹{amount} credited."
+    push: "Claim #{claimId} Approved - ₹{amount}"
+  low-balance:
+    sms: "ToggleCover: Your wallet balance is low (₹{balance}). Add money to continue coverage."
+    push: "Low Balance Alert - ₹{balance}"
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.togglecover: DEBUG
+    com.togglecover.notification: TRACE
+    org.springframework.mail: DEBUG
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/notification-service.log
+
+# Retry Configuration
+retry:
+  max-attempts: 3
+  backoff:
+    delay: 1000
+    multiplier: 2.0
+    max-delay: 5000

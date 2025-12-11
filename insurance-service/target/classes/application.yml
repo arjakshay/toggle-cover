@@ -1,0 +1,379 @@
+# Insurance Service - Local Development Configuration
+
+server:
+  port: 8084
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: insurance-service
+
+  # MongoDB (Local)
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/togglecover_insurance
+      database: togglecover_insurance
+      auto-index-creation: true
+
+  # Kafka (Local)
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serialization.JsonSerializer
+    consumer:
+      group-id: insurance-service-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serialization.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: claimEvent:com.togglecover.insurance.event.ClaimEvent
+
+  # Disable Config Server
+  cloud:
+    config:
+      enabled: false
+
+  # Profiles
+  profiles:
+    active: local
+
+  # Jackson
+  jackson:
+    date-format: yyyy-MM-dd
+    serialization:
+      write-dates-as-timestamps: false
+
+  # Cache Configuration
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=10m
+    cache-names: weatherCache,weatherForecastCache,aqiCache,insurancePolicies,hospitals,premiumRates,riskFactors
+
+  # Retry Configuration for external APIs
+  retry:
+    max-attempts: 3
+    backoff:
+      delay: 1000
+      multiplier: 2.0
+
+# Eureka (Disabled)
+eureka:
+  client:
+    enabled: false
+
+# Insurance Configuration (Local)
+insurance:
+  # Coverage limits (Local)
+  coverage:
+    hospitalization:
+      min: 50000.0
+      max: 500000.0
+      default: 100000.0
+    opd:
+      min: 100.0
+      max: 1000.0
+      default: 500.0
+    accident:
+      min: 100000.0
+      max: 1000000.0
+      default: 500000.0
+
+  # Premium calculation (Local)
+  premium:
+    base-rate-percentage: 0.0001  # 0.01% of sum insured for daily micro insurance
+    dynamic:
+      enabled: true
+      base-premium: 10.0
+      base-sum-insured: 100000.0
+
+    factors:
+      age:
+        under-25: 0.8
+        "25-35": 1.0
+        "35-45": 1.2
+        "45-55": 1.5
+        over-55: 2.0
+      occupation:
+        delivery: 1.2
+        driver: 1.3
+        office: 1.0
+        construction: 1.5
+      weather:
+        clear: 0.9
+        partly-cloudy: 1.0
+        cloudy: 1.05
+        rain: 1.3
+        storm: 1.5
+        extreme-temperature: 1.2
+      time:
+        night: 1.3
+        evening: 1.15
+        morning-rush: 1.1
+        evening-rush: 1.1
+        normal: 1.0
+      day:
+        weekend: 1.2
+        friday: 1.1
+        weekday: 1.0
+      health-score:
+        excellent: 0.9
+        good: 1.0
+        average: 1.1
+        poor: 1.3
+
+  # Claims (Local - relaxed)
+  claims:
+    submission-deadline-days: 90  # Longer for testing
+    processing-days: 7  # Faster for testing
+    min-document-count: 1  # Less for testing
+    auto-approve-limit: 5000.0  # Higher for testing
+    fraud-threshold: 10000.0
+    network-hospital-discount: 1.0  # 100% coverage
+    non-network-hospital-coverage: 0.8  # 80% coverage
+
+    co-payment:
+      network-hospital: 0.0
+      non-network-hospital: 0.2
+      generic-medicines: 0.1
+      branded-medicines: 0.3
+
+# Weather Service Configuration
+weather:
+  api:
+    provider: mock  # mock, openweather, or weatherapi
+    cache:
+      ttl:
+        minutes: 10
+  mock:
+    enabled: true  # Use mock data for local development
+
+# OpenWeather API (if using)
+openweather:
+  api:
+    key: ${OPENWEATHER_API_KEY:mock-api-key}
+    url: https://api.openweathermap.org/data/2.5
+  enabled: false  # Disable for local
+
+# WeatherAPI (if using)
+weatherapi:
+  api:
+    key: ${WEATHERAPI_KEY:mock-api-key}
+    url: https://api.weatherapi.com/v1
+  enabled: false  # Disable for local
+
+# Air Quality Service Configuration
+aqicn:
+  api:
+    key: ${AQICN_API_KEY:mock-api-key}
+    url: https://api.waqi.info
+  enabled: false  # Disable for local
+
+airvisual:
+  api:
+    key: ${AIRVISUAL_API_KEY:}
+    url: https://api.airvisual.com/v2
+  enabled: false  # Disable for local
+
+aqi:
+  mock:
+    enabled: true  # Use mock data for local development
+  cache:
+    ttl:
+      minutes: 30
+  hazard-threshold: 150  # AQI > 150 is unhealthy
+  multipliers:
+    good: 0.9            # 0-50 AQI: 10% discount
+    moderate: 1.0        # 51-100 AQI: no change
+    unhealthy-sensitive: 1.1  # 101-150 AQI: 10% increase
+    unhealthy: 1.2       # 151-200 AQI: 20% increase
+    very-unhealthy: 1.3  # 201-300 AQI: 30% increase
+    hazardous: 1.5       # 301+ AQI: 50% increase
+
+# Location Risk Configuration
+location:
+  risk:
+    urban-areas:
+      - "Mumbai"
+      - "Delhi"
+      - "Bangalore"
+      - "Hyderabad"
+      - "Chennai"
+      - "Kolkata"
+      - "Pune"
+      - "Ahmedabad"
+    traffic:
+      threshold: 7  # 0-10 scale
+      multiplier: 1.15
+    crime:
+      threshold: 5  # 0-10 scale
+      multiplier: 1.25
+    industrial:
+      multiplier: 1.1
+
+# TPA Configuration (Local - Mock)
+tpa:
+  api:
+    url: http://localhost:8084/mock-tpa  # Mock endpoint
+    timeout: 5000
+  hospitals:
+    sync-interval: 86400000  # 24 hours
+    cache-ttl: 3600000       # 1 hour
+    network-ids: ["HOSP001", "HOSP002", "HOSP003", "HOSP004", "HOSP005"]
+
+# Risk Assessment (Local - simplified)
+risk:
+  assessment:
+    enabled: false  # Disable for local testing
+    factors:
+      weather: 0.3
+      location: 0.25
+      health-score: 0.2
+      time-of-day: 0.15
+      day-of-week: 0.1
+    extreme-conditions:
+      temperature-min: -10
+      temperature-max: 40
+      wind-speed: 30
+      precipitation: 100
+
+# Hospital Network Configuration
+hospital:
+  network:
+    mock-hospitals:
+      - id: "HOSP001"
+        name: "Apollo Hospital"
+        city: "Mumbai"
+        network: true
+      - id: "HOSP002"
+        name: "Fortis Hospital"
+        city: "Delhi"
+        network: true
+      - id: "HOSP003"
+        name: "Manipal Hospital"
+        city: "Bangalore"
+        network: true
+      - id: "HOSP004"
+        name: "AIIMS"
+        city: "Delhi"
+        network: true
+      - id: "HOSP005"
+        name: "Jaslok Hospital"
+        city: "Mumbai"
+        network: true
+      - id: "HOSP006"
+        name: "Local Clinic"
+        city: "Pune"
+        network: false
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.togglecover: DEBUG
+    com.togglecover.insurance: TRACE
+    com.togglecover.insurance.service.WeatherService: DEBUG
+    com.togglecover.insurance.service.AirQualityService: DEBUG
+    org.springframework.data.mongodb: DEBUG
+    org.springframework.retry: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/insurance-service.log
+    max-history: 7
+    max-size: 10MB
+
+# Mock Data Configuration
+mock:
+  data:
+    enabled: true
+    weather:
+      conditions: ["clear", "partly cloudy", "cloudy", "light rain", "moderate rain", "heavy rain", "storm"]
+      base-temperature: 25.0
+      seasonal-variation: 10.0
+    aqi:
+      urban-base: 80
+      suburban-base: 50
+      industrial-adjustment: 30
+      rush-hour-adjustment: 20
+
+# Security (Local - relaxed)
+security:
+  enabled: false  # Disable for local development
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:8080,http://localhost:8083
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
+    allowed-headers: "*"
+    allow-credentials: true
+
+# API Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+
+# HTTP Client Configuration
+http:
+  client:
+    connection-timeout: 5000
+    read-timeout: 10000
+    write-timeout: 10000
+    max-connections: 100
+    keep-alive-duration: 5m
+
+# Resilience Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      weatherApi:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+      aqiApi:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+
+# Scheduled Tasks
+scheduled:
+  tasks:
+    weather-data-refresh:
+      cron: "0 */10 * * * *"  # Every 10 minutes
+      enabled: true
+    aqi-data-refresh:
+      cron: "0 */30 * * * *"  # Every 30 minutes
+      enabled: true
+    risk-assessment-cleanup:
+      cron: "0 0 2 * * *"     # Daily at 2 AM
+      enabled: true
+    policy-expiry-check:
+      cron: "0 0 6 * * *"     # Daily at 6 AM
+      enabled: true

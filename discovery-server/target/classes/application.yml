@@ -1,0 +1,115 @@
+# Discovery Server (Eureka) - Local Development Configuration
+
+server:
+  port: 8761
+  servlet:
+    context-path: /
+  shutdown: graceful
+
+spring:
+  application:
+    name: discovery-server
+
+  # Security (Local)
+  security:
+    user:
+      name: eureka
+      password: eureka@123
+
+  # Disable Config Server
+  cloud:
+    config:
+      enabled: false
+
+  # Profiles
+  profiles:
+    active: local
+
+  # Jackson
+  jackson:
+    default-property-inclusion: NON_NULL
+
+# Eureka Server Configuration
+eureka:
+  server:
+    # Server behavior (Local - relaxed)
+    enable-self-preservation: false
+    renewal-percent-threshold: 0.85
+    eviction-interval-timer-in-ms: 60000  # 1 minute
+    response-cache-update-interval-ms: 30000
+    peer-node-read-timeout-ms: 200
+    peer-node-connect-timeout-ms: 200
+    wait-time-in-ms-when-sync-empty: 0
+    registry-sync-retries: 0
+    registry-sync-retry-wait-ms: 500
+
+  # Client configuration (Eureka server is also a client to itself)
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${spring.security.user.name}:${spring.security.user.password}@${eureka.instance.hostname}:${server.port}/eureka/
+
+    # Health check
+    healthcheck:
+      enabled: true
+
+    # Cache configuration
+    registry-fetch-interval-seconds: 30
+    instance-info-replication-interval-seconds: 30
+    initial-instance-info-replication-interval-seconds: 40
+
+  # Instance configuration
+  instance:
+    hostname: localhost
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    prefer-ip-address: false
+    metadata-map:
+      zone: default
+      version: 1.0.0
+      management.port: ${management.server.port}
+      management.context-path: ${management.endpoints.web.base-path}
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
+    tags:
+      application: ${spring.application.name}
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.togglecover: INFO
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO
+    org.springframework.cloud.netflix.eureka: INFO
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/discovery-server.log
+
+# HTTP Client
+httpclient:
+  max-total-connections: 200
+  max-connections-per-route: 50
+  connection-timeout: 5000
+  socket-timeout: 5000
+  connection-request-timeout: 5000

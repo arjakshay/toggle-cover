@@ -1,0 +1,16 @@
+com/togglecover/analytics/model/AnalyticsEvent.class
+com/togglecover/analytics/model/DashboardMetrics$PartnerMetrics.class
+com/togglecover/analytics/dto/AnalyticsResponse$AnalyticsResponseBuilder.class
+com/togglecover/analytics/controller/AnalyticsController.class
+com/togglecover/analytics/AnalyticsServiceApplication.class
+com/togglecover/analytics/model/DashboardMetrics$PartnerMetrics$PartnerMetricsBuilder.class
+com/togglecover/analytics/repository/AnalyticsEventRepository.class
+com/togglecover/analytics/config/SecurityConfig.class
+com/togglecover/analytics/model/AnalyticsEvent$AnalyticsEventBuilder.class
+com/togglecover/analytics/service/SparkService.class
+com/togglecover/analytics/config/SwaggerConfig.class
+com/togglecover/analytics/service/AnalyticsService.class
+com/togglecover/analytics/dto/AnalyticsResponse.class
+com/togglecover/analytics/model/DashboardMetrics.class
+com/togglecover/analytics/repository/DashboardMetricsRepository.class
+com/togglecover/analytics/model/DashboardMetrics$DashboardMetricsBuilder.class

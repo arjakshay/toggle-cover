@@ -1,0 +1,81 @@
+# Eureka Discovery Server specific configuration
+server:
+  port: 8761
+
+spring:
+  application:
+    name: discovery-server
+
+  # Security for Eureka
+  security:
+    user:
+      name: ${EUREKA_USERNAME:eureka}
+      password: ${EUREKA_PASSWORD:eureka@123}
+
+# Eureka Server Configuration
+eureka:
+  server:
+    # Server behavior configuration
+    enable-self-preservation: ${EUREKA_SELF_PRESERVATION:false}
+    renewal-percent-threshold: 0.85
+    renewal-threshold-update-interval-ms: 900000
+    eviction-interval-timer-in-ms: 60000
+    response-cache-update-interval-ms: 30000
+    peer-node-read-timeout-ms: 200
+    peer-node-connect-timeout-ms: 200
+    wait-time-in-ms-when-sync-empty: 0
+    registry-sync-retries: 0
+    registry-sync-retry-wait-ms: 500
+
+    # Peer awareness (for clustering)
+    peer-eureka-nodes-update-interval-ms: 300000
+    peer-eureka-status-refresh-time-interval-ms: 30000
+
+  # Client configuration (Eureka server is also a client to itself)
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${spring.security.user.name}:${spring.security.user.password}@${eureka.instance.hostname}:${server.port}/eureka/
+
+    # Health check
+    healthcheck:
+      enabled: true
+
+    # Cache configuration
+    registry-fetch-interval-seconds: 30
+    instance-info-replication-interval-seconds: 30
+    initial-instance-info-replication-interval-seconds: 40
+
+  # Instance configuration
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    prefer-ip-address: false
+    metadata-map:
+      zone: ${ZONE:default}
+      version: ${APP_VERSION:1.0.0}
+      management:
+        port: ${management.server.port}
+        context-path: ${management.endpoints.web.base-path:/actuator}
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging
+logging:
+  level:
+    com.netflix.eureka: ${EUREKA_LOG_LEVEL:INFO}
+    com.netflix.discovery: ${DISCOVERY_LOG_LEVEL:INFO}

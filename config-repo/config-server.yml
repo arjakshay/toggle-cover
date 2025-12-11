@@ -1,0 +1,92 @@
+# Config Server specific configuration
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:native}
+
+  cloud:
+    config:
+      server:
+        # Git backend configuration
+        git:
+          uri: ${CONFIG_GIT_URI:file:///config-repo}
+          default-label: ${CONFIG_GIT_BRANCH:main}
+          search-paths: '{application}'
+          username: ${CONFIG_GIT_USERNAME:}
+          password: ${CONFIG_GIT_PASSWORD:}
+          clone-on-start: ${CONFIG_GIT_CLONE_ON_START:true}
+          force-pull: ${CONFIG_GIT_FORCE_PULL:true}
+          timeout: 5
+          basedir: ${java.io.tmpdir}/config-repo
+
+          # Multiple repository support
+          repos:
+            togglecover:
+              pattern: togglecover-*
+              uri: ${CONFIG_GIT_URI}
+              default-label: ${CONFIG_GIT_BRANCH}
+
+        # Native (file system) backend
+        native:
+          search-locations: ${CONFIG_NATIVE_LOCATION:classpath:/config-repo/}
+
+        # Encryption
+        encrypt:
+          enabled: true
+          key: ${ENCRYPT_KEY:togglecover-encryption-key-2024}
+
+        # Composite configuration (multiple backends)
+        composite:
+          - type: git
+            name: git-config
+            uri: ${CONFIG_GIT_URI}
+          - type: native
+            name: native-config
+            search-locations: ${CONFIG_NATIVE_LOCATION}
+
+  # Security for config server
+  security:
+    user:
+      name: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config@123}
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,refresh,busrefresh
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+    env:
+      enabled: true
+    refresh:
+      enabled: true
+    busrefresh:
+      enabled: true
+
+# Eureka client configuration (if config server registers with Eureka)
+eureka:
+  client:
+    enabled: ${EUREKA_CLIENT_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://eureka:eureka@localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    hostname: ${spring.application.name}
+    instance-id: ${spring.application.name}:${server.port}
+
+# Logging
+logging:
+  level:
+    org.springframework.cloud.config: ${CONFIG_LOG_LEVEL:INFO}
+    org.springframework.security: WARN
+  file:
+    name: logs/config-server.log
